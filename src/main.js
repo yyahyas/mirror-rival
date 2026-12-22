@@ -84,6 +84,7 @@ window.addEventListener('touchstart', () => showTouchButtons(true), { passive: t
 window.addEventListener('keydown', () => showTouchButtons(false));
 
 startRenderer(document.querySelector('#stage'), session);
+document.body.classList.remove('loading'); // first, because a hidden button cannot take focus
 panel.show('Mirror Rival', 'Beat your reflection. Best of three rounds.', [['Fight', startMatch]]);
 
 // Lets browser tests read the fight. Removed from the published build.
