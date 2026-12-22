@@ -12,7 +12,7 @@ export function createVision() {
       if (seen.length > ENEMY_SIGHT_DELAY + 1) seen.shift();
       return seen[0];
     },
-    forget() {
+    startRound() {
       seen = [];
     },
   };

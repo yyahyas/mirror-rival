@@ -12,8 +12,14 @@ export function createSession(readPlayerCommand) {
   const frameListeners = new Set();
   const stepClock = createStepClock();
   let match = createMatch();
-  let enemy = createEnemy();
+  let enemy = startEnemy();
   let mode = 'waiting'; // 'waiting', 'running', 'paused' or 'finished'
+
+  function startEnemy() {
+    const mind = createEnemy();
+    mind.startRound(1);
+    return mind;
+  }
 
   function announce(event) {
     for (const listener of eventListeners) listener(event);
@@ -26,9 +32,10 @@ export function createSession(readPlayerCommand) {
     if (match.phase === 'fight') {
       const [player, rival] = match.fighters.map(visibleState);
       enemyCommand = enemy.decide(rival, player);
+      for (const result of enemy.takeNews()) announce({ type: 'guessChecked', ...result });
     }
     for (const event of stepMatch(match, [playerCommand, enemyCommand])) {
-      if (event.type === 'roundStart') enemy.startRound();
+      if (event.type === 'roundStart') enemy.startRound(event.round);
       announce(event);
     }
   }
@@ -36,6 +43,9 @@ export function createSession(readPlayerCommand) {
   return {
     get match() {
       return match;
+    },
+    get enemy() {
+      return enemy;
     },
     get running() {
       return mode === 'running';
@@ -54,7 +64,7 @@ export function createSession(readPlayerCommand) {
     },
     startMatch() {
       match = createMatch();
-      enemy = createEnemy();
+      enemy = startEnemy();
       mode = 'running';
       announce({ type: 'roundStart', round: 1 });
     },

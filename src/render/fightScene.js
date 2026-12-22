@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import { ARENA } from '../config/balance.js';
 import { COLORS, toNumber } from '../config/theme.js';
+import { createCues } from './cues.js';
 import { drawFighter } from './shapeFighter.js';
 
 const FAR = 4000; // the background reaches well past any screen shape
@@ -21,6 +22,8 @@ export class FightScene extends Phaser.Scene {
     this.reflection = this.add.graphics({ x: 0, y: ARENA.floorY * 2 }).setScale(1, -1);
     this.drawFloor();
     this.fighters = this.add.graphics();
+    this.cues = createCues(toNumber(COLORS.enemy), toNumber(COLORS.player));
+    this.session.onEvent((event) => event.type === 'guessChecked' && this.cues.show(event));
 
     const fit = () => {
       this.cameras.main.setZoom(this.getView().zoom).centerOn(ARENA.width / 2, ARENA.height / 2);
@@ -41,6 +44,7 @@ export class FightScene extends Phaser.Scene {
       const feetY = ARENA.floorY - Phaser.Math.Linear(fighter.previousHeight, fighter.height, blend);
       drawFighter(this.reflection, fighter, x, feetY, FIGHTER_COLORS[side]);
       drawFighter(this.fighters, fighter, x, feetY, FIGHTER_COLORS[side]);
+      if (side === 1) this.cues.draw(this.fighters, this.session.running ? delta : 0, x, feetY);
     });
   }
 

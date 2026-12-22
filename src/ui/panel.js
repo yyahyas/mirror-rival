@@ -6,10 +6,12 @@ export function createPanel() {
   const title = document.querySelector('#panel-title');
   const text = document.querySelector('#panel-text');
   const buttons = document.querySelector('#panel-buttons');
+  const toggle = document.querySelector('#panel-switch');
 
   return {
-    // actions: [[label, whatToDo], ...]; the first is the main button
-    show(heading, message, actions, { withControls = true } = {}) {
+    // actions: [[label, whatToDo], ...]; the first is the main button.
+    // setting: an optional on/off switch, { label, value, onChange }.
+    show(heading, message, actions, { withControls = true, setting = null } = {}) {
       box.classList.toggle('no-controls', !withControls);
       title.textContent = heading;
       text.textContent = message;
@@ -22,6 +24,16 @@ export function createPanel() {
           return button;
         }),
       );
+      toggle.hidden = !setting;
+      if (setting) {
+        toggle.textContent = setting.label;
+        toggle.setAttribute('aria-checked', setting.value);
+        toggle.onclick = () => {
+          const value = toggle.getAttribute('aria-checked') !== 'true';
+          toggle.setAttribute('aria-checked', value);
+          setting.onChange(value);
+        };
+      }
       panel.hidden = false;
       buttons.firstChild.focus({ preventScroll: true });
     },

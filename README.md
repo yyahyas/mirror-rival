@@ -5,8 +5,10 @@ being predictable.
 
 **Play it:** https://yyahyas.github.io/mirror-rival/
 
-> Work in progress. Stage 1 of 4 is done: the full fight with simple shapes and a
-> basic enemy that does not learn yet.
+> Work in progress. Stages 1 and 2 of 4 are done: the full fight and an enemy that
+> learns your habits, drawn with simple shapes for now.
+
+How the learning works, in simple words: [HOW_IT_LEARNS.md](HOW_IT_LEARNS.md).
 
 ## Controls
 
@@ -19,7 +21,7 @@ being predictable.
 | Pause | Esc | Pause button, top middle |
 
 Best of 3 rounds, 60 seconds each. Blocking drains your guard meter, and an empty
-meter breaks your guard. A missed or blocked punch leaves you open.
+meter breaks your guard, usually after two or three punches. A missed or blocked punch leaves you open.
 
 ## Run it
 
@@ -49,7 +51,9 @@ npm run preview
 
 ## Test and publish
 
-- `npm test` runs the rule, input, scaling and fairness tests.
+- `npm test` runs the rule, input, scaling, accuracy and no-cheating tests.
+- `npm run simulate` plays hundreds of full matches against pretend players and
+  prints who won and how well the shadow predicted them.
 - Every push to `main` tests, builds and publishes to GitHub Pages
   (`.github/workflows/deploy.yml`).
 
@@ -59,7 +63,8 @@ npm run preview
 |---|---|
 | `src/config` | Every balance number (`balance.js`) and colour (`theme.js`) |
 | `src/game` | Fight rules, with no drawing or input code |
-| `src/mind` | The enemy. It only sees what is visible on screen, slightly late |
+| `src/mind` | The enemy's mind. It only sees what is visible on screen |
 | `src/input` | Keyboard and touch |
 | `src/render` | Drawing with Phaser |
-| `src/ui` | Health bars, menus and touch buttons |
+| `src/ui` | Health bars, Shadow Mind panel, X-Ray, menus and touch buttons |
+| `tests` | Automated tests and the pretend players they use |

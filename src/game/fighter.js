@@ -85,10 +85,9 @@ function hasFinishedState(fighter) {
       const extra = fighter.punchWasBlocked ? PUNCH.blockedExtra : 0;
       return fighter.steps >= PUNCH.windup + PUNCH.active + PUNCH.recovery + extra;
     }
-    case 'land':
-      return fighter.steps >= MOVE.landingSteps;
     case 'hit':
       return fighter.steps >= fighter.stunSteps && !isAirborne(fighter);
+    case 'land':
     case 'blockStun':
     case 'guardBroken':
       return fighter.steps >= fighter.stunSteps;
@@ -147,7 +146,9 @@ function move(fighter, emit) {
   fighter.airSpeedX = 0;
   fighter.airSpeedY = 0;
   emit('land', fighter);
-  if (fighter.state === 'jump' || fighter.state === 'airPunch') setState(fighter, 'land');
+  if (fighter.state === 'jump' || fighter.state === 'airPunch') {
+    setState(fighter, 'land', fighter.airPunchUsed ? AIR_PUNCH.landingSteps : MOVE.landingSteps);
+  }
 }
 
 function updateGuard(fighter, emit) {

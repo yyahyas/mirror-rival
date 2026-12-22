@@ -2,18 +2,15 @@
 // whenever it has no confident prediction. It picks a short plan by distance,
 // follows it for a moment, then picks again.
 
-import { BASELINE, DISTANCE } from '../config/balance.js';
+import { BASELINE } from '../config/balance.js';
 import { NO_COMMAND } from '../game/fighter.js';
+import { distanceBand } from './distance.js';
 
 const CANNOT_ACT = new Set(['punch', 'airPunch', 'land', 'hit', 'blockStun', 'guardBroken', 'ko', 'win']);
 
-export function distanceBand(distance) {
-  if (distance <= DISTANCE.near) return 'near';
-  return distance <= DISTANCE.mid ? 'mid' : 'far';
-}
-
-// `random` returns 0 to 1. Passing it in lets tests replay the same fight.
-export function createBaseline(random) {
+// `random` returns 0 to 1. Passing it in lets tests replay the same fight, and
+// `style` lets them build pretend players with their own tastes.
+export function createBaseline(random, style = BASELINE) {
   let plan = null;
   let stepsLeft = 0;
   let isFirstStep = false;
@@ -21,7 +18,7 @@ export function createBaseline(random) {
   let consideredOpening = null; // so each opening gets one roll of the dice
 
   function begin(name) {
-    const [shortest, longest] = BASELINE.steps[name];
+    const [shortest, longest] = style.steps[name];
     plan = name;
     stepsLeft = shortest + Math.floor(random() * (longest - shortest + 1));
     isFirstStep = true;
@@ -32,7 +29,7 @@ export function createBaseline(random) {
     hasJustBlocked = false;
     if (opening === consideredOpening) return;
     consideredOpening = opening;
-    const chance = opening === 'guarding' ? BASELINE.openGuardChance : BASELINE.punishChance;
+    const chance = opening === 'guarding' ? style.openGuardChance : style.punishChance;
     if (opening && random() < chance) begin('strike');
   }
 
@@ -52,7 +49,7 @@ export function createBaseline(random) {
         return band === 'near' ? { ...NO_COMMAND, punch: true } : { ...NO_COMMAND, move: toPlayer };
       case 'leap': {
         const comingDown = !first && stepsLeft < 26;
-        const punch = comingDown && band !== 'far' && random() < BASELINE.airPunchChance;
+        const punch = comingDown && band !== 'far' && random() < style.airPunchChance;
         return { ...NO_COMMAND, move: toPlayer, jump: first, punch: self.height > 0 && punch };
       }
       default:
@@ -73,10 +70,10 @@ export function createBaseline(random) {
 
       if (self.height === 0) takeOpening(seen);
       const arrived = plan === 'advance' && band === 'near';
-      if (stepsLeft <= 0 || arrived) begin(pickWeighted(BASELINE.weights[band], random));
+      if (stepsLeft <= 0 || arrived) begin(pickWeighted(style.weights[band], random));
       return followPlan(self, band, toPlayer);
     },
-    reset() {
+    startRound() {
       plan = null;
       stepsLeft = 0;
       hasJustBlocked = false;

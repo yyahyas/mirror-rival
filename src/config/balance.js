@@ -44,6 +44,7 @@ export const AIR_PUNCH = {
   windup: 5,
   active: 7,
   reach: 74,
+  landingSteps: 16, // a missed or blocked jump punch leaves an opening on landing
   low: 0, // angled down, so it can reach a standing opponent
   high: 110,
   damage: 9,
@@ -54,9 +55,9 @@ export const AIR_PUNCH = {
 export const GUARD = {
   max: 100,
   raiseSteps: 2, // a block works from its third step
-  punchCost: 34, // three blocked punches in a row break the guard
+  punchCost: 45, // two or three blocked punches in a row break the guard
   holdDrain: 0.35, // per step: about 5 s of holding empties the meter
-  refill: 0.6, // per step
+  refill: 0.35, // per step
   refillDelay: 30, // steps after blocking before the meter refills
   afterBreak: 60, // meter given back when the stun ends
 };
@@ -91,12 +92,14 @@ export const DISTANCE = { near: 150, mid: 330 };
 export const ENEMY_SIGHT_DELAY = 15;
 
 // Simple fighting used when the enemy has nothing to predict from.
+// It is patient on purpose: the enemy should win by reading the player, not by
+// attacking non-stop.
 // Weights are relative chances for each distance; steps are [shortest, longest].
 export const BASELINE = {
   weights: {
     far: { advance: 76, wait: 12, leap: 12 },
-    mid: { strike: 26, advance: 18, leap: 10, backOff: 14, wait: 18, guard: 14 },
-    near: { strike: 42, guard: 26, backOff: 20, leap: 4, wait: 8 },
+    mid: { strike: 26, advance: 18, leap: 10, backOff: 14, wait: 30, guard: 14 },
+    near: { strike: 42, guard: 26, backOff: 20, leap: 4, wait: 20 },
   },
   steps: {
     advance: [12, 30],
@@ -109,4 +112,41 @@ export const BASELINE = {
   punishChance: 0.5, // chance to hit back after a miss or a block
   openGuardChance: 0.5, // chance to attack a player who keeps blocking
   airPunchChance: 0.7,
+};
+
+// ---- Learning ----
+
+// Turning what is on screen into a list of moves.
+export const RECORDING = {
+  holdSteps: 6, // a walk or block counts once it has been held this long (0.1 s)
+  mergeSteps: 10, // letting go for less than this does not start a new move
+};
+
+export const LEARNING = {
+  // One entry per round, so the enemy gets smarter as the match goes on.
+  rounds: [
+    { patternLength: 1, useDistance: false, confidenceNeeded: 0.6, counterLimit: 0.4 },
+    { patternLength: 2, useDistance: false, confidenceNeeded: 0.5, counterLimit: 0.6 },
+    { patternLength: 3, useDistance: true, confidenceNeeded: 0.4, counterLimit: 0.75 },
+  ],
+  // How many sightings it takes to trust each kind of evidence halfway. Longer
+  // patterns need more, because a rare pattern is easily a coincidence.
+  halfTrust: { overall: 2, distance: 4, 1: 2, 2: 4, 3: 6 },
+  // Each new sighting shrinks the older ones by this much, so habits can change.
+  fade: 0.95,
+  // Confidence also depends on how many of the last guesses were right.
+  trackRecord: { guesses: 12, neededBeforeUse: 8 },
+};
+
+// Predicting *what* comes next is not enough: the enemy also learns *when*, from
+// the usual pause between the player's moves.
+export const RHYTHM = { remembered: 6, startingGuess: 30 };
+
+export const COUNTER = {
+  windowSteps: 36, // 0.6 s: how long the enemy stays committed, right or wrong
+  followSteps: 50, // extra time to finish, only if the expected move really came
+  // How long before the expected moment each counter begins.
+  lead: { PUNCH: 12, BLOCK: 0, JUMP: 6, APPROACH: 8, RETREAT: 0 },
+  stepBackTo: 230, // distance kept while waiting for a jump
+  hesitateSteps: 32, // after a wrong guess it stands open for this long
 };

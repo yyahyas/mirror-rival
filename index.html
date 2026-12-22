@@ -30,12 +30,22 @@
       </section>
       <div class="middle">
         <div id="clock">60</div>
-        <button id="pause-button" type="button" aria-label="Pause"><i></i><i></i></button>
+        <div id="mind" class="sealed" aria-label="Shadow Mind">
+          <div class="card"><span class="back">?</span><span class="front"></span></div>
+          <div class="reading">
+            <span class="percent">20% sure</span>
+            <div class="meter"><b></b><i></i></div>
+          </div>
+        </div>
       </div>
       <section class="fighter enemy">
         <div class="name">Shadow<span class="wins"><i></i><i></i></span></div>
         <div class="bar health" role="meter" aria-label="Shadow's health"><b class="lost"></b><b class="left"></b></div>
         <div class="bar guard" role="meter" aria-label="Shadow's guard"><b class="left"></b></div>
+      </section>
+      <button id="pause-button" type="button" aria-label="Pause"><i></i><i></i></button>
+      <section id="xray" hidden>
+        <header>X-Ray<span id="xray-status"></span></header>
       </section>
     </div>
 
@@ -65,6 +75,7 @@
           <div><dt>Esc</dt><dd>Pause</dd></div>
         </dl>
         <p class="touch-help">Left thumb moves. Right thumb jumps, punches and blocks.</p>
+        <button id="panel-switch" type="button" role="switch"></button>
         <div id="panel-buttons"></div>
       </div>
     </div>

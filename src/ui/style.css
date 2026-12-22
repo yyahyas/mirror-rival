@@ -137,9 +137,9 @@ body {
 }
 
 .middle {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: 6px;
 }
 
 #clock {
@@ -152,12 +152,15 @@ body {
 }
 
 #pause-button {
+  position: absolute;
+  top: 100%;
+  right: calc(var(--edge-right) - 12px);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   width: 44px;
-  height: 36px;
+  height: 44px;
   border: 0;
   background: none;
   pointer-events: auto;
@@ -168,6 +171,183 @@ body {
   width: 5px;
   height: 17px;
   background: var(--quietInk);
+}
+
+/* Shadow Mind: the sealed card and the live confidence */
+#mind {
+  position: absolute;
+  top: 100%;
+  display: flex;
+  align-items: center;
+  gap: max(8px, calc(12 * var(--unit)));
+  perspective: 500px;
+}
+
+.card {
+  position: relative;
+  width: max(96px, calc(136 * var(--unit)));
+  height: max(36px, calc(54 * var(--unit)));
+  transform-style: preserve-3d;
+  transition: transform 0.16s;
+}
+
+.card span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--enemy);
+  background: var(--wall);
+  font-weight: 800;
+  backface-visibility: hidden;
+}
+
+.card .back {
+  font-size: max(20px, calc(30 * var(--unit)));
+  color: var(--enemy);
+}
+
+.card .front {
+  font-size: max(14px, calc(20 * var(--unit)));
+  transform: rotateX(180deg);
+}
+
+#mind:not(.sealed) .card {
+  transform: rotateX(180deg);
+  animation: flip 0.16s;
+}
+
+@keyframes flip {
+  from {
+    transform: rotateX(0);
+  }
+}
+
+.right .front {
+  background: var(--enemy);
+  color: var(--background);
+}
+
+.wrong .front {
+  border-color: var(--quietInk);
+  color: var(--quietInk);
+  text-decoration: line-through;
+}
+
+.wrong.acted .front {
+  border-color: var(--player);
+  color: var(--player);
+}
+
+.reading {
+  width: max(88px, calc(124 * var(--unit)));
+}
+
+.percent {
+  font-size: max(16px, calc(24 * var(--unit)));
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.right.acted .percent {
+  color: var(--enemy);
+}
+
+.wrong.acted .percent {
+  color: var(--player);
+}
+
+.meter {
+  position: relative;
+  height: max(5px, calc(8 * var(--unit)));
+  margin-top: 4px;
+  background: #ffffff1f;
+}
+
+.meter b {
+  position: absolute;
+  inset: 0;
+  background: var(--quietInk);
+  transform-origin: left;
+  transition: transform 0.15s;
+}
+
+.sure .meter b {
+  background: var(--enemy);
+}
+
+/* The mark shows how sure the shadow must be before it acts */
+.meter i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--ink);
+}
+
+/* X-Ray */
+#xray {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: var(--edge-left);
+  width: max(210px, calc(330 * var(--unit)));
+  padding: max(5px, calc(10 * var(--unit))) max(8px, calc(12 * var(--unit)));
+  background: #07070f99;
+  border: 1px solid var(--line);
+  font-size: max(12px, calc(17 * var(--unit)));
+}
+
+#xray[hidden] {
+  display: none;
+}
+
+#xray header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2px;
+  font-weight: 700;
+}
+
+#xray > div {
+  display: grid;
+  grid-template-columns: 6.2em 1fr 2.8em;
+  align-items: center;
+  gap: 6px;
+  color: var(--quietInk);
+  line-height: 1.35;
+}
+
+#xray > div div {
+  height: 0.5em;
+  background: #ffffff1f;
+}
+
+#xray b {
+  display: block;
+  height: 100%;
+  background: var(--quietInk);
+  transform-origin: left;
+}
+
+#xray em {
+  font-style: normal;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#xray .top {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+#xray .top b {
+  background: var(--enemy);
+}
+
+#xray-status {
+  color: var(--quietInk);
+  font-weight: 400;
 }
 
 #banner {
@@ -303,6 +483,42 @@ body {
 
 .touch .box:not(.no-controls) .touch-help {
   display: block;
+}
+
+#panel-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  width: min(23em, 100%);
+  min-height: 48px;
+  margin: 10px auto 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 1em system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+#panel-switch[hidden] {
+  display: none;
+}
+
+#panel-switch::after {
+  content: '';
+  flex: none;
+  width: 44px;
+  height: 24px;
+  border: 2px solid var(--quietInk);
+  border-radius: 14px;
+  background: radial-gradient(circle at 11px, var(--quietInk) 7px, transparent 8px);
+}
+
+#panel-switch[aria-checked='true']::after {
+  border-color: var(--player);
+  background: radial-gradient(circle at 29px, var(--background) 7px, transparent 8px), var(--player);
 }
 
 #panel-buttons {
