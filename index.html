@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="description" content="A 2D fighting game where your reflection learns how you fight." />
-    <meta name="theme-color" content="#07070f" />
+    <meta name="theme-color" content="#05060d" />
     <title>Mirror Rival</title>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <style>
       /* Shown at once, before any other file has arrived on a slow connection. */
-      body { background: #07070f; }
+      body { background: #05060d; }
       #loading { display: none; }
       .loading > * { visibility: hidden; }
       .loading > #loading { visibility: visible; display: grid; position: fixed; inset: 0; place-content: center; color: #e9ecff; font: 700 28px system-ui, sans-serif; text-align: center; }
@@ -18,7 +18,7 @@
     </style>
     <script type="module" src="/src/main.js"></script>
   </head>
-  <body class="loading">
+  <body class="loading on-title">
     <div id="loading" role="status">Mirror Rival<i></i></div>
     <div id="stage"></div>
 
@@ -51,6 +51,14 @@
 
     <div id="banner" role="status"></div>
 
+    <main id="title">
+      <h1 aria-label="Mirror Rival"><span data-text="Mirror">Mirror</span><span data-text="Rival">Rival</span></h1>
+      <p class="tagline">Your reflection learns how you fight.<br />Stop being predictable.</p>
+      <button id="fight-button" type="button">Fight</button>
+      <p class="hint keys-hint"><kbd>A</kbd><kbd>D</kbd> move <kbd>W</kbd> jump <kbd>J</kbd> punch <kbd>K</kbd> block</p>
+      <p class="hint touch-hint">Left thumb moves. Right thumb fights.</p>
+    </main>
+
     <div id="touch" aria-hidden="true">
       <div class="thumb left-thumb">
         <div class="touch-button" data-control="left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></div>
@@ -75,7 +83,7 @@
           <div><dt>Esc</dt><dd>Pause</dd></div>
         </dl>
         <p class="touch-help">Left thumb moves. Right thumb jumps, punches and blocks.</p>
-        <button id="panel-switch" type="button" role="switch"></button>
+        <div id="panel-switches"></div>
         <div id="panel-buttons"></div>
       </div>
     </div>

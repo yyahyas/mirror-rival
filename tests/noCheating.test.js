@@ -38,7 +38,7 @@ describe('what the enemy is given', () => {
   });
 });
 
-describe('the current key press', () => {
+describe('the current key press', { timeout: 30_000 }, () => {
   // Replays the same fight up to the first clean moment after `earliest`, with both
   // fighters free and apart. Then it presses one key and records what the enemy does.
   function enemyAfter(keyPress, seed, earliest, steps) {

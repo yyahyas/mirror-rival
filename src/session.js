@@ -56,8 +56,10 @@ export function createSession(readPlayerCommand) {
     get blend() {
       return stepClock.blend;
     },
+    // Returns a function that stops listening.
     onEvent(listener) {
       eventListeners.add(listener);
+      return () => eventListeners.delete(listener);
     },
     onFrame(listener) {
       frameListeners.add(listener);
@@ -70,6 +72,9 @@ export function createSession(readPlayerCommand) {
     },
     setRunning(value) {
       mode = value ? 'running' : 'paused';
+    },
+    leave() {
+      mode = 'waiting';
     },
     // The winner keeps moving behind the result window, but it can't be paused.
     finish() {

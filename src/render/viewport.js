@@ -9,10 +9,11 @@ export function fitView(cssWidth, cssHeight, pixelRatio) {
   const unit = Math.min(cssWidth / ARENA.width, cssHeight / ARENA.height);
   // Drawn pixels per CSS pixel.
   const density = Math.min(pixelRatio, Math.sqrt(MAX_CANVAS_PIXELS / (cssWidth * cssHeight)));
+  const canvasWidth = Math.round(cssWidth * density);
   return {
     unit,
-    density,
-    canvasWidth: Math.round(cssWidth * density),
+    canvasScale: cssWidth / canvasWidth, // shows the canvas at exactly the page's width
+    canvasWidth,
     canvasHeight: Math.round(cssHeight * density),
     zoom: unit * density,
   };

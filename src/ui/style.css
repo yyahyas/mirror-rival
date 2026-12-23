@@ -5,6 +5,9 @@
   --edge-right: max(14px, env(safe-area-inset-right));
   --edge-top: max(8px, env(safe-area-inset-top));
   --edge-bottom: max(14px, env(safe-area-inset-bottom));
+  --display: 'Big Shoulders', Impact, sans-serif;
+  --reading: Barlow, system-ui, sans-serif;
+  --cut: max(8px, calc(14 * var(--unit))); /* the broken corner used throughout */
 }
 
 * {
@@ -20,12 +23,23 @@ body {
   overscroll-behavior: none;
   background: var(--background);
   color: var(--ink);
-  font-family: system-ui, sans-serif;
+  font-family: var(--reading);
+  font-weight: 500;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 #stage {
@@ -37,13 +51,176 @@ body {
   display: block;
 }
 
-/* Health, guard, round wins and clock */
+/* Darkens the corners, so the eye stays on the fighters */
+#stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgb(2 3 9 / 0.72) 100%);
+  pointer-events: none;
+}
+
+.on-title :is(#hud, #touch, #banner) {
+  display: none;
+}
+
+/* ---- Title ---- */
+#title {
+  position: absolute;
+  top: 50%;
+  left: calc(50% - 562 * var(--unit));
+  display: none;
+  transform: translateY(-50%);
+}
+
+.on-title #title {
+  display: block;
+}
+
+#title h1 {
+  font: 900 calc(196 * var(--unit)) / 0.84 var(--display);
+  text-transform: uppercase;
+}
+
+/* Each word is cut in two along a slant and shifted, like a cracked reflection */
+#title h1 span {
+  position: relative;
+  display: block;
+  width: max-content;
+  color: transparent;
+}
+
+#title h1 span::before,
+#title h1 span::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+}
+
+#title h1 span::before {
+  clip-path: polygon(-5% -10%, 105% -10%, 105% 41%, -5% 61%);
+}
+
+#title h1 span::after {
+  clip-path: polygon(-5% 62.5%, 105% 42.5%, 105% 110%, -5% 110%);
+  transform: translate(0.045em, 0.012em);
+}
+
+#title h1 span + span::before,
+#title h1 span + span::after {
+  color: var(--enemy);
+}
+
+#title h1 span + span::before {
+  clip-path: polygon(-5% -10%, 105% -10%, 105% 63%, -5% 38%);
+}
+
+#title h1 span + span::after {
+  clip-path: polygon(-5% 39.5%, 105% 64.5%, 105% 110%, -5% 110%);
+  transform: translate(-0.05em, 0.012em);
+}
+
+.tagline {
+  margin-top: calc(26 * var(--unit));
+  color: var(--ink);
+  font-size: max(16px, calc(25 * var(--unit)));
+  line-height: 1.35;
+}
+
+#fight-button {
+  margin-top: calc(26 * var(--unit));
+  font-size: max(24px, calc(38 * var(--unit)));
+}
+
+.hint {
+  margin-top: calc(22 * var(--unit));
+  color: var(--quietInk);
+  font-size: max(14px, calc(18 * var(--unit)));
+}
+
+.hint kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  margin: 0 0.2em 0 0;
+  border: 1px solid var(--quietInk);
+  color: var(--ink);
+  font: 700 0.9em var(--reading);
+}
+
+.hint kbd:not(:first-child):not(kbd + kbd) {
+  margin-left: 0.6em;
+}
+
+.touch-hint,
+.touch .keys-hint {
+  display: none;
+}
+
+.touch .touch-hint {
+  display: block;
+}
+
+/* ---- Main buttons ---- */
+
+#fight-button,
+#panel-buttons button {
+  min-height: 48px;
+  padding: 0.16em 1.1em 0.2em;
+  border: 0;
+  background: #2b326399;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transition: background 0.12s;
+}
+
+#fight-button,
+#panel-buttons button:first-child {
+  background: var(--player);
+  color: var(--background);
+}
+
+#fight-button:hover,
+#panel-buttons button:first-child:hover {
+  background: var(--ink);
+}
+
+#panel-buttons button:hover {
+  background: var(--glass);
+}
+
+/* A colour change, because the cut corners would hide an outline */
+:is(#fight-button, #panel-buttons button):focus-visible {
+  outline: none;
+  background: var(--ink);
+  color: var(--background);
+}
+
+.switch:focus-visible,
+#pause-button:focus-visible {
+  outline: 2px solid var(--ink);
+}
+
+.touch .switch:focus-visible {
+  outline: none;
+}
+
+.touch #panel-buttons button:first-child:focus-visible {
+  background: var(--player);
+}
+
+/* ---- Health, guard, round wins and clock ---- */
 #hud {
   position: absolute;
   inset: 0 0 auto;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  gap: max(10px, calc(20 * var(--unit)));
+  gap: max(10px, calc(18 * var(--unit)));
   max-width: calc(1280 * var(--unit));
   margin: 0 auto;
   padding: calc(var(--edge-top) + 8 * var(--unit)) var(--edge-right) 0 var(--edge-left);
@@ -53,52 +230,63 @@ body {
 .name {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
-  font-size: max(14px, calc(22 * var(--unit)));
-  font-weight: 700;
+  gap: max(9px, calc(14 * var(--unit)));
+  margin-bottom: calc(3 * var(--unit));
+  font: 900 max(17px, calc(29 * var(--unit))) / 1.1 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.player .name {
+  color: var(--player);
 }
 
 .enemy .name {
   flex-direction: row-reverse;
+  color: var(--enemy);
 }
 
 .wins {
   display: flex;
-  gap: 6px;
+  gap: max(6px, calc(9 * var(--unit)));
 }
 
 .wins i {
-  width: max(10px, calc(14 * var(--unit)));
+  width: max(9px, calc(13 * var(--unit)));
   aspect-ratio: 1;
   border: 2px solid var(--quietInk);
   transform: rotate(45deg);
 }
 
-.player .wins i.won {
-  background: var(--player);
-  border-color: var(--player);
-}
-
-.enemy .wins i.won {
-  background: var(--enemy);
-  border-color: var(--enemy);
+.wins i.won {
+  border-color: currentColor;
+  background: currentColor;
 }
 
 .bar {
+  --slant: max(7px, calc(15 * var(--unit)));
   position: relative;
   overflow: hidden;
-  background: #ffffff1f;
+  background: #8c9bff2b;
+}
+
+.player .bar {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+}
+
+.enemy .bar {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--slant) 100%);
 }
 
 .health {
-  height: max(12px, calc(24 * var(--unit)));
+  height: max(14px, calc(27 * var(--unit)));
 }
 
 .guard {
-  width: 62%;
-  height: max(5px, calc(8 * var(--unit)));
-  margin-top: 4px;
+  --slant: max(3px, calc(6 * var(--unit)));
+  width: 58%;
+  height: max(5px, calc(9 * var(--unit)));
+  margin-top: max(3px, calc(5 * var(--unit)));
 }
 
 .enemy .guard {
@@ -111,16 +299,16 @@ body {
   transform-origin: right;
 }
 
-.enemy .bar b {
+.player .bar b {
   transform-origin: left;
 }
 
 .player .health .left {
-  background: var(--player);
+  background: linear-gradient(#a6f3ff, var(--player) 45%, #1d9fc4);
 }
 
 .enemy .health .left {
-  background: var(--enemy);
+  background: linear-gradient(#ff8b9e, var(--enemy) 45%, #b51536);
 }
 
 .guard .left {
@@ -128,7 +316,14 @@ body {
 }
 
 .guard.broken {
-  outline: 2px solid var(--ink);
+  background: var(--ink);
+  animation: broken 0.36s 2 alternate;
+}
+
+@keyframes broken {
+  to {
+    opacity: 0.35;
+  }
 }
 
 .health .lost {
@@ -143,10 +338,8 @@ body {
 }
 
 #clock {
-  min-width: 2.2ch;
-  font-size: max(26px, calc(46 * var(--unit)));
-  font-weight: 800;
-  line-height: 1;
+  min-width: 2ch;
+  font: 900 max(36px, calc(66 * var(--unit))) / 0.86 var(--display);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -164,7 +357,6 @@ body {
   border: 0;
   background: none;
   pointer-events: auto;
-  cursor: pointer;
 }
 
 #pause-button i {
@@ -173,20 +365,20 @@ body {
   background: var(--quietInk);
 }
 
-/* Shadow Mind: the sealed card and the live confidence */
+/* ---- Shadow Mind: the sealed card and the live confidence ---- */
 #mind {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 4 * var(--unit));
   display: flex;
   align-items: center;
-  gap: max(8px, calc(12 * var(--unit)));
+  gap: max(8px, calc(13 * var(--unit)));
   perspective: 500px;
 }
 
 .card {
   position: relative;
-  width: max(96px, calc(136 * var(--unit)));
-  height: max(36px, calc(54 * var(--unit)));
+  width: max(92px, calc(140 * var(--unit)));
+  height: max(34px, calc(54 * var(--unit)));
   transform-style: preserve-3d;
   transition: transform 0.16s;
 }
@@ -197,18 +389,18 @@ body {
   display: grid;
   place-items: center;
   border: 2px solid var(--enemy);
-  background: var(--wall);
-  font-weight: 800;
+  background: linear-gradient(115deg, #2a0d1c 0 38%, #3a1024 38% 46%, #1a0913 46%);
+  font: 900 max(18px, calc(28 * var(--unit))) / 1 var(--display);
+  letter-spacing: 0.03em;
   backface-visibility: hidden;
 }
 
 .card .back {
-  font-size: max(20px, calc(30 * var(--unit)));
   color: var(--enemy);
+  font-size: max(22px, calc(36 * var(--unit)));
 }
 
 .card .front {
-  font-size: max(14px, calc(20 * var(--unit)));
   transform: rotateX(180deg);
 }
 
@@ -230,6 +422,7 @@ body {
 
 .wrong .front {
   border-color: var(--quietInk);
+  background: var(--wall);
   color: var(--quietInk);
   text-decoration: line-through;
 }
@@ -240,13 +433,13 @@ body {
 }
 
 .reading {
-  width: max(88px, calc(124 * var(--unit)));
+  width: max(88px, calc(128 * var(--unit)));
 }
 
 .percent {
-  font-size: max(16px, calc(24 * var(--unit)));
-  font-weight: 800;
-  line-height: 1.1;
+  font: 900 max(19px, calc(30 * var(--unit))) / 1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -262,7 +455,7 @@ body {
   position: relative;
   height: max(5px, calc(8 * var(--unit)));
   margin-top: 4px;
-  background: #ffffff1f;
+  background: #8c9bff2b;
 }
 
 .meter b {
@@ -286,20 +479,16 @@ body {
   background: var(--ink);
 }
 
-/* X-Ray */
+/* ---- X-Ray ---- */
 #xray {
   position: absolute;
   top: calc(100% + 6px);
   left: var(--edge-left);
   width: max(210px, calc(330 * var(--unit)));
   padding: max(5px, calc(10 * var(--unit))) max(8px, calc(12 * var(--unit)));
-  background: #07070f99;
   border: 1px solid var(--line);
+  background: #05060db3;
   font-size: max(12px, calc(17 * var(--unit)));
-}
-
-#xray[hidden] {
-  display: none;
 }
 
 #xray header {
@@ -311,7 +500,7 @@ body {
 
 #xray > div {
   display: grid;
-  grid-template-columns: 6.2em 1fr 2.8em;
+  grid-template-columns: 6em 1fr 2.8em;
   align-items: center;
   gap: 6px;
   color: var(--quietInk);
@@ -320,7 +509,7 @@ body {
 
 #xray > div div {
   height: 0.5em;
-  background: #ffffff1f;
+  background: #8c9bff2b;
 }
 
 #xray b {
@@ -347,26 +536,43 @@ body {
 
 #xray-status {
   color: var(--quietInk);
-  font-weight: 400;
+  font-weight: 500;
 }
 
+/* ---- Round announcements ---- */
 #banner {
   position: absolute;
-  inset: 30% 0 auto;
-  font-size: max(38px, calc(96 * var(--unit)));
-  font-weight: 900;
+  inset: 25% 0 auto;
+  font: 900 max(64px, calc(158 * var(--unit))) / 1 var(--display);
+  letter-spacing: 0.01em;
   text-align: center;
-  text-shadow: 0 0 24px var(--background), 0 0 6px var(--background);
+  text-shadow: 0 0 calc(40 * var(--unit)) var(--background), 0 0 calc(12 * var(--unit)) var(--background);
+  text-transform: uppercase;
   pointer-events: none;
 }
 
-/* Touch buttons: always at least 64 CSS pixels, clear of notches */
+#banner.arriving {
+  animation: arrive 0.24s cubic-bezier(0.2, 1.3, 0.5, 1);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* ---- Touch buttons: always at least 64 CSS pixels, clear of notches ---- */
 #touch {
   display: none;
 }
 
 .touch #touch {
   display: block;
+}
+
+.touch.on-title #touch {
+  display: none;
 }
 
 .thumb {
@@ -390,16 +596,18 @@ body {
   place-items: center;
   width: 72px;
   height: 72px;
-  border: 2px solid #ffffff66;
+  border: 2px solid #aab6ff80;
   border-radius: 50%;
-  background: #1b1f4299;
-  font-size: 15px;
-  font-weight: 700;
+  background: #12163880;
+  font: 900 20px var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .touch-button.main {
   width: 82px;
   height: 82px;
+  font-size: 22px;
 }
 
 .touch-button[data-control='jump'] {
@@ -421,48 +629,47 @@ body {
   stroke-linejoin: round;
 }
 
-/* Start, pause and result panel */
+/* ---- Pause and result window ---- */
 #panel {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   padding: 12px;
-  background: #07070fb8;
-}
-
-#panel[hidden] {
-  display: none;
+  background: #05060da6;
 }
 
 .box {
-  --text: max(16px, calc(21 * var(--unit)));
-  width: min(max(480px, calc(600 * var(--unit))), 100%);
+  width: min(max(480px, calc(620 * var(--unit))), 100%);
   max-height: 100%;
   overflow: auto;
-  padding: clamp(16px, 5vh, 60px);
-  font-size: var(--text);
-  border: 1px solid var(--line);
-  background: var(--wall);
+  padding: clamp(12px, 4.4vh, 52px) clamp(18px, 5vh, 60px);
+  background: linear-gradient(125deg, #1a2050f2 0 30%, #232b66f2 30% 36%, #0d1026f7 36%);
+  clip-path: polygon(0 0, calc(100% - 2.4 * var(--cut)) 0, 100% calc(2.4 * var(--cut)), 100% 100%, calc(2.4 * var(--cut)) 100%, 0 calc(100% - 2.4 * var(--cut)));
+  font-size: max(16px, calc(21 * var(--unit)));
   text-align: center;
 }
 
 .box h1 {
-  font-size: clamp(28px, 8vh, 96px);
-  line-height: 1.1;
+  font: 900 clamp(38px, 11.5vh, 128px) / 0.95 var(--display);
+  text-transform: uppercase;
 }
 
 .box p {
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--quietInk);
   text-wrap: balance;
 }
 
+.box p:empty {
+  display: none;
+}
+
 .keys {
   display: grid;
-  gap: 6px;
-  margin: clamp(10px, 3vh, 22px) auto 0;
+  gap: 0.25em;
   width: min(19em, 100%);
+  margin: clamp(6px, 2vh, 20px) auto 0;
 }
 
 .keys div {
@@ -485,75 +692,53 @@ body {
   display: block;
 }
 
-#panel-switch {
+.switch {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1em;
-  width: min(23em, 100%);
-  min-height: 48px;
-  margin: 10px auto 0;
+  width: min(21em, 100%);
+  min-height: max(44px, 2.3em);
+  margin: 0 auto;
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--ink);
-  font: 400 1em system-ui, sans-serif;
+  font-size: 1em;
+  font-weight: 500;
   text-align: left;
-  cursor: pointer;
 }
 
-#panel-switch[hidden] {
-  display: none;
+#panel-switches:not(:empty) {
+  margin-top: clamp(4px, 1.4vh, 16px);
 }
 
-#panel-switch::after {
+.switch::after {
   content: '';
   flex: none;
   width: 44px;
   height: 24px;
   border: 2px solid var(--quietInk);
-  border-radius: 14px;
-  background: radial-gradient(circle at 11px, var(--quietInk) 7px, transparent 8px);
+  background: linear-gradient(var(--quietInk) 0 0) 3px center / 14px 14px no-repeat;
 }
 
-#panel-switch[aria-checked='true']::after {
+.switch[aria-checked='true']::after {
   border-color: var(--player);
-  background: radial-gradient(circle at 29px, var(--background) 7px, transparent 8px), var(--player);
+  background: linear-gradient(var(--background) 0 0) 23px center / 14px 14px no-repeat, var(--player);
 }
 
 #panel-buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
-  margin-top: clamp(14px, 4vh, 26px);
+  gap: 10px;
+  margin-top: clamp(10px, 3vh, 26px);
 }
 
 #panel-buttons button {
-  min-width: 8em;
-  min-height: max(48px, 2.6em);
-  padding: 0 1.2em;
-  border: 2px solid var(--player);
-  background: none;
-  color: var(--ink);
-  font: 700 1em system-ui, sans-serif;
-  cursor: pointer;
+  font-size: max(20px, 1.35em);
 }
 
-#panel-buttons button:first-child {
-  background: var(--player);
-  color: var(--background);
-}
-
-button:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-
-.touch button:focus-visible {
-  outline: none;
-}
-
-/* Only phones and tablets are asked to turn; a tall desktop window still plays */
+/* ---- Only phones and tablets are asked to turn; a tall window still plays ---- */
 #rotate {
   position: absolute;
   inset: 0;
@@ -563,9 +748,9 @@ button:focus-visible {
   gap: 20px;
   padding: 24px;
   background: var(--background);
-  font-size: 22px;
-  font-weight: 700;
+  font: 900 34px / 1.1 var(--display);
   text-align: center;
+  text-transform: uppercase;
   text-wrap: balance;
 }
 

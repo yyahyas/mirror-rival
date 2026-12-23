@@ -6,12 +6,12 @@ export function createPanel() {
   const title = document.querySelector('#panel-title');
   const text = document.querySelector('#panel-text');
   const buttons = document.querySelector('#panel-buttons');
-  const toggle = document.querySelector('#panel-switch');
+  const switches = document.querySelector('#panel-switches');
 
   return {
     // actions: [[label, whatToDo], ...]; the first is the main button.
-    // setting: an optional on/off switch, { label, value, onChange }.
-    show(heading, message, actions, { withControls = true, setting = null } = {}) {
+    // settings: optional on/off switches, [{ label, value, onChange }, ...].
+    show(heading, message, actions, { withControls = true, settings = [] } = {}) {
       box.classList.toggle('no-controls', !withControls);
       title.textContent = heading;
       text.textContent = message;
@@ -24,16 +24,7 @@ export function createPanel() {
           return button;
         }),
       );
-      toggle.hidden = !setting;
-      if (setting) {
-        toggle.textContent = setting.label;
-        toggle.setAttribute('aria-checked', setting.value);
-        toggle.onclick = () => {
-          const value = toggle.getAttribute('aria-checked') !== 'true';
-          toggle.setAttribute('aria-checked', value);
-          setting.onChange(value);
-        };
-      }
+      switches.replaceChildren(...settings.map(createSwitch));
       panel.hidden = false;
       buttons.firstChild.focus({ preventScroll: true });
     },
@@ -42,4 +33,19 @@ export function createPanel() {
       buttons.replaceChildren(); // a focused hidden button would swallow key presses
     },
   };
+}
+
+function createSwitch({ label, value, onChange }) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'switch';
+  button.setAttribute('role', 'switch');
+  button.setAttribute('aria-checked', value);
+  button.textContent = label;
+  button.addEventListener('click', () => {
+    const isOn = button.getAttribute('aria-checked') !== 'true';
+    button.setAttribute('aria-checked', isOn);
+    onChange(isOn);
+  });
+  return button;
 }

@@ -1,5 +1,8 @@
 // Connects the parts: input -> session (rules and enemy) -> screen and menus.
 
+import '@fontsource/barlow/latin-500.css';
+import '@fontsource/barlow/latin-700.css';
+import '@fontsource/big-shoulders/latin-900.css';
 import { applyThemeToPage } from './config/theme.js';
 import { listenToKeyboard } from './input/keyboard.js';
 import { createPlayerInput } from './input/playerInput.js';
@@ -38,10 +41,22 @@ function releaseControls() {
   playerInput.releaseAll();
 }
 
+const showScreen = (name) => document.body.classList.toggle('on-title', name === 'title');
+
 function startMatch() {
   releaseControls();
   panel.hide();
+  showScreen('fight');
+  renderer.showFight();
   session.startMatch();
+}
+
+function showTitle() {
+  releaseControls();
+  panel.hide();
+  session.leave();
+  showScreen('title');
+  renderer.showTitle();
 }
 
 function resume() {
@@ -54,18 +69,22 @@ function pause() {
   if (!session.running) return;
   session.setRunning(false);
   releaseControls();
-  const setting = { label: "X-Ray: show the shadow's prediction", value: settings.xray, onChange: setXray };
   const actions = [
     ['Resume', resume],
-    ['Restart match', startMatch],
+    ['Restart', startMatch],
+    ['Quit', showTitle],
   ];
-  panel.show('Paused', '', actions, { setting });
+  const switches = [
+    { label: "X-Ray: show the shadow's prediction", value: settings.xray, onChange: (on) => change('xray', on) },
+    { label: 'Reduce shake and flashes', value: settings.reducedEffects, onChange: (on) => change('reducedEffects', on) },
+  ];
+  panel.show('Paused', '', actions, { settings: switches });
 }
 
-function setXray(visible) {
-  settings.xray = visible;
+function change(name, value) {
+  settings[name] = value;
   saveSettings(settings);
-  xray.setVisible(visible);
+  xray.setVisible(settings.xray);
 }
 
 function togglePause() {
@@ -81,7 +100,11 @@ session.onEvent((event) => {
   session.finish();
   const [yours, theirs] = session.match.wins;
   const heading = event.winner === 0 ? 'You win' : 'Your shadow wins';
-  panel.show(heading, `Rounds: ${yours} to ${theirs}`, [['Rematch', startMatch]], { withControls: false });
+  const actions = [
+    ['Rematch', startMatch],
+    ['Title', showTitle],
+  ];
+  panel.show(heading, `Rounds: ${yours} to ${theirs}`, actions, { withControls: false });
 });
 session.onFrame(() => {
   hud.update(session.match);
@@ -104,9 +127,17 @@ showTouchButtons(window.matchMedia('(pointer: coarse)').matches);
 window.addEventListener('touchstart', () => showTouchButtons(true), { passive: true });
 window.addEventListener('keydown', () => showTouchButtons(false));
 
-startRenderer(document.querySelector('#stage'), session);
-document.body.classList.remove('loading'); // first, because a hidden button cannot take focus
-panel.show('Mirror Rival', 'Your reflection learns how you fight. Stop being predictable.', [['Fight', startMatch]]);
+document.querySelector('#fight-button').addEventListener('click', startMatch);
+window.addEventListener('keydown', (event) => {
+  const isOnTitle = document.body.classList.contains('on-title') && !event.target.closest?.('button');
+  if (isOnTitle && (event.code === 'Enter' || event.code === 'Space')) startMatch();
+});
+const renderer = startRenderer(document.querySelector('#stage'), session, settings);
 
-// Lets browser tests read the fight. Removed from the published build.
-if (import.meta.env.DEV) window.mirrorRival = session;
+// Wait for the title font, but never for long.
+const fontsReady = Promise.all([document.fonts.load('900 1em "Big Shoulders"'), document.fonts.load('500 1em Barlow')]);
+await Promise.race([fontsReady, new Promise((resolve) => setTimeout(resolve, 2000))]);
+document.body.classList.remove('loading');
+
+// Lets browser tests look inside. Removed from the published build.
+if (import.meta.env.DEV) Object.assign(window, { mirrorRival: session, mirrorGame: renderer.game });

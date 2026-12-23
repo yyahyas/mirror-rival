@@ -13,6 +13,7 @@ export function createStrategist(random) {
   let planned = null; // a counter waiting for its moment
   let running = null; // a counter being carried out
   let hesitatingUntil = 0;
+  let isHesitating = false;
   let isFree = true; // able to act, as opposed to mid-punch or stunned
 
   function updatePlans(step) {
@@ -30,6 +31,9 @@ export function createStrategist(random) {
   return {
     get isCountering() {
       return running !== null;
+    },
+    get isHesitating() {
+      return isHesitating;
     },
 
     // The body has now seen what the player did, so an old plan is out of date.
@@ -55,7 +59,8 @@ export function createStrategist(random) {
     decide(step, self, seen) {
       isFree = !CANNOT_ACT.has(self.state);
       updatePlans(step);
-      if (step < hesitatingUntil) return NO_COMMAND;
+      isHesitating = step < hesitatingUntil;
+      if (isHesitating) return NO_COMMAND;
       if (!running) return null;
 
       const counter = COUNTERS[running.guess.move];
@@ -84,6 +89,7 @@ export function createStrategist(random) {
       planned = null;
       running = null;
       hesitatingUntil = 0;
+      isHesitating = false;
     },
   };
 }

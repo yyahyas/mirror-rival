@@ -13,6 +13,7 @@ describe('fitting the play area to a screen', () => {
     const view = fitView(width, height, ratio);
     expect(width / view.unit).toBeGreaterThanOrEqual(1280 - 1e-9);
     expect(height / view.unit).toBeGreaterThanOrEqual(720 - 1e-9);
+    expect(view.canvasWidth * view.canvasScale).toBeCloseTo(width, 6);
     expect(view.canvasWidth / view.canvasHeight).toBeCloseTo(width / height, 1);
     expect(view.canvasWidth * view.canvasHeight).toBeLessThan(2_210_000);
   });

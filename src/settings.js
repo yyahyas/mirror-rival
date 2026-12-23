@@ -1,13 +1,14 @@
 // The only thing the game saves: the player's settings.
 
 const KEY = 'mirror-rival-settings';
-const DEFAULTS = { xray: false };
+const prefersLessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const defaults = () => ({ xray: false, reducedEffects: prefersLessMotion() });
 
 export function loadSettings() {
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY)) };
+    return { ...defaults(), ...JSON.parse(localStorage.getItem(KEY)) };
   } catch {
-    return { ...DEFAULTS }; // private browsing, or a damaged entry
+    return defaults(); // private browsing, or a damaged entry
   }
 }
 

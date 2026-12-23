@@ -52,6 +52,9 @@ export function createEnemy(random = Math.random) {
     get isCountering() {
       return strategist.isCountering;
     },
+    get isHesitating() {
+      return strategist.isHesitating;
+    },
 
     startRound(round) {
       limits = LEARNING.rounds[Math.min(round, LEARNING.rounds.length) - 1];

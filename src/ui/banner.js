@@ -9,6 +9,9 @@ export function createBanner() {
   function show(text, forMs) {
     clearTimeout(hideTimer);
     element.textContent = text;
+    element.classList.remove('arriving');
+    void element.offsetWidth; // restarts the entrance
+    element.classList.toggle('arriving', text !== '');
     if (forMs) hideTimer = setTimeout(() => (element.textContent = ''), forMs);
   }
 
