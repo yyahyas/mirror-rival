@@ -60,8 +60,30 @@ button {
   pointer-events: none;
 }
 
-.on-title :is(#hud, #touch, #banner) {
+:is(.on-title, .on-results) :is(#hud, #touch, #banner) {
   display: none;
+}
+
+/* Instructions for the device being used */
+.for-touch,
+.touch .for-keys {
+  display: none !important;
+}
+
+.touch .for-touch {
+  display: revert !important;
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75em;
+  height: 1.75em;
+  margin-right: 0.2em;
+  padding: 0 0.4em;
+  border: 1px solid var(--quietInk);
+  color: var(--ink);
+  font: 700 0.9em var(--reading);
 }
 
 /* ---- Title ---- */
@@ -128,8 +150,14 @@ button {
   line-height: 1.35;
 }
 
+.title-buttons {
+  display: flex;
+  align-items: center;
+  gap: max(8px, calc(12 * var(--unit)));
+  margin-top: calc(24 * var(--unit));
+}
+
 #fight-button {
-  margin-top: calc(26 * var(--unit));
   font-size: max(24px, calc(38 * var(--unit)));
 }
 
@@ -139,19 +167,39 @@ button {
   font-size: max(14px, calc(18 * var(--unit)));
 }
 
-.hint kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.7em;
-  height: 1.7em;
-  margin: 0 0.2em 0 0;
-  border: 1px solid var(--quietInk);
-  color: var(--ink);
-  font: 700 0.9em var(--reading);
-}
-
 .hint kbd:not(:first-child):not(kbd + kbd) {
   margin-left: 0.6em;
+}
+
+#full-button {
+  position: absolute;
+  top: calc(var(--edge-top) + 4px);
+  right: var(--edge-right);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--quietInk);
+  font-size: max(15px, calc(19 * var(--unit)));
+}
+
+.on-title #full-button {
+  display: flex;
+}
+
+#full-button:hover,
+#full-button:focus-visible {
+  color: var(--ink);
+}
+
+#full-button svg {
+  width: max(22px, calc(26 * var(--unit)));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
 }
 
 .touch-hint,
@@ -163,45 +211,49 @@ button {
   display: block;
 }
 
-/* ---- Main buttons ---- */
-
+/* ---- Buttons: one bright main button on each screen, the rest quiet ---- */
 #fight-button,
+#rematch,
+.quiet,
 #panel-buttons button {
   min-height: 48px;
   padding: 0.16em 1.1em 0.2em;
   border: 0;
-  background: #2b326399;
+  background: var(--player);
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  color: var(--background);
   font-family: var(--display);
   font-weight: 900;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+  white-space: nowrap;
   transition: background 0.12s;
 }
 
-#fight-button,
-#panel-buttons button:first-child {
-  background: var(--player);
-  color: var(--background);
+.quiet,
+#panel-buttons button:not(:first-child) {
+  background: #2b3263b3;
+  color: var(--ink);
+  font-size: max(17px, calc(24 * var(--unit)));
 }
 
-#fight-button:hover,
-#panel-buttons button:first-child:hover {
+:is(#fight-button, #rematch, #panel-buttons button:first-child):hover {
   background: var(--ink);
 }
 
-#panel-buttons button:hover {
+:is(.quiet, #panel-buttons button:not(:first-child)):hover {
   background: var(--glass);
 }
 
 /* A colour change, because the cut corners would hide an outline */
-:is(#fight-button, #panel-buttons button):focus-visible {
+:is(#fight-button, #rematch, .quiet, #panel-buttons button:nth-child(n)):focus-visible {
   outline: none;
   background: var(--ink);
   color: var(--background);
 }
 
 .switch:focus-visible,
+.slider input:focus-visible,
 #pause-button:focus-visible {
   outline: 2px solid var(--ink);
 }
@@ -210,7 +262,7 @@ button {
   outline: none;
 }
 
-.touch #panel-buttons button:first-child:focus-visible {
+.touch :is(#rematch, #panel-buttons button:first-child):focus-visible {
   background: var(--player);
 }
 
@@ -360,8 +412,8 @@ button {
 }
 
 #pause-button i {
-  width: 5px;
-  height: 17px;
+  width: max(5px, calc(6 * var(--unit)));
+  height: max(17px, calc(21 * var(--unit)));
   background: var(--quietInk);
 }
 
@@ -571,7 +623,7 @@ button {
   display: block;
 }
 
-.touch.on-title #touch {
+.touch:is(.on-title, .on-results) #touch {
   display: none;
 }
 
@@ -614,6 +666,17 @@ button {
   margin-bottom: 26px;
 }
 
+.touch-button.wanted {
+  border-color: var(--player);
+  animation: wanted 0.7s infinite alternate;
+}
+
+@keyframes wanted {
+  to {
+    box-shadow: 0 0 0 10px #3fe0ff4d;
+  }
+}
+
 .touch-button.lit {
   border-color: var(--player);
   background: var(--player);
@@ -629,101 +692,219 @@ button {
   stroke-linejoin: round;
 }
 
-/* ---- Pause and result window ---- */
+/* ---- Tutorial ---- */
+#lesson {
+  position: absolute;
+  top: calc(var(--edge-top) + max(104px, 196 * var(--unit)));
+  left: 50%;
+  display: none;
+  justify-items: center;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.in-lesson #lesson {
+  display: grid;
+}
+
+/* The clock means nothing here, and the card appears when it is needed */
+.in-lesson #clock,
+.in-lesson:not([data-task='predict']) #mind,
+.in-lesson #xray,
+.in-lesson .wins {
+  visibility: hidden;
+}
+
+#lesson .say {
+  font: 900 max(28px, calc(56 * var(--unit))) / 1.05 var(--display);
+  text-shadow: 0 0 calc(18 * var(--unit)) var(--background);
+  text-transform: uppercase;
+}
+
+#lesson .how {
+  min-height: 1.9em;
+  color: var(--ink);
+  font-size: max(16px, calc(24 * var(--unit)));
+  text-shadow: 0 0 8px var(--background);
+}
+
+#lesson.passed .say {
+  color: var(--player);
+}
+
+#lesson.passed .how {
+  visibility: hidden;
+}
+
+.dots {
+  display: flex;
+  gap: max(6px, calc(9 * var(--unit)));
+  margin-bottom: calc(6 * var(--unit));
+}
+
+.dots i {
+  width: max(20px, calc(34 * var(--unit)));
+  height: max(4px, calc(6 * var(--unit)));
+  background: #8c9bff40;
+  transform: skewX(-24deg);
+}
+
+.dots .done {
+  background: var(--player);
+}
+
+/* Under the player's bars, opposite the pause button */
+#skip-button {
+  position: absolute;
+  top: calc(var(--edge-top) + max(62px, 100 * var(--unit)));
+  left: max(var(--edge-left), calc(50% - 626 * var(--unit)));
+  display: none;
+}
+
+.in-lesson #skip-button {
+  display: block;
+}
+
+/* ---- Pause menu and short messages ---- */
 #panel {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 12px;
+  padding: 10px;
   background: #05060da6;
 }
 
 .box {
-  width: min(max(480px, calc(620 * var(--unit))), 100%);
+  width: min(max(470px, calc(660 * var(--unit))), 100%);
   max-height: 100%;
   overflow: auto;
-  padding: clamp(12px, 4.4vh, 52px) clamp(18px, 5vh, 60px);
+  padding: clamp(10px, 4vh, 48px) clamp(20px, 5vh, 60px);
   background: linear-gradient(125deg, #1a2050f2 0 30%, #232b66f2 30% 36%, #0d1026f7 36%);
   clip-path: polygon(0 0, calc(100% - 2.4 * var(--cut)) 0, 100% calc(2.4 * var(--cut)), 100% 100%, calc(2.4 * var(--cut)) 100%, 0 calc(100% - 2.4 * var(--cut)));
   font-size: max(16px, calc(21 * var(--unit)));
   text-align: center;
 }
 
+.box.with-options {
+  width: min(max(630px, calc(980 * var(--unit))), 100%);
+}
+
 .box h1 {
-  font: 900 clamp(38px, 11.5vh, 128px) / 0.95 var(--display);
+  font: 900 clamp(36px, 10.5vh, 116px) / 0.95 var(--display);
   text-transform: uppercase;
 }
 
-.box p {
-  margin-top: 6px;
-  color: var(--quietInk);
+.box > p {
+  margin-top: 0.5em;
   text-wrap: balance;
 }
 
-.box p:empty {
+.box > p:empty,
+.box:not(.with-options) .menu {
   display: none;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: clamp(20px, 6vh, 64px);
+  align-items: center;
+  margin-top: clamp(4px, 2.4vh, 24px);
+  text-align: left;
 }
 
 .keys {
   display: grid;
-  gap: 0.25em;
-  width: min(19em, 100%);
-  margin: clamp(6px, 2vh, 20px) auto 0;
+  gap: clamp(4px, 1.2vh, 12px);
 }
 
 .keys div {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 1em;
 }
 
 .keys dt {
   color: var(--quietInk);
 }
 
-.touch-help,
-.touch .keys,
-.no-controls .keys,
-.no-controls .touch-help {
-  display: none;
+.keys dd {
+  margin: 0;
+  text-align: right;
 }
 
-.touch .box:not(.no-controls) .touch-help {
-  display: block;
+.touch .keys.for-touch {
+  display: grid !important;
 }
 
-.switch {
+.keys.for-touch div {
+  display: grid;
+  gap: 0;
+}
+
+.keys.for-touch dd {
+  text-align: left;
+}
+
+.switch,
+.slider {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1em;
-  width: min(21em, 100%);
+  width: 100%;
   min-height: max(44px, 2.3em);
-  margin: 0 auto;
-  padding: 0 4px;
+  padding: 0 2px;
   border: 0;
   background: none;
   font-size: 1em;
   font-weight: 500;
   text-align: left;
-}
-
-#panel-switches:not(:empty) {
-  margin-top: clamp(4px, 1.4vh, 16px);
+  white-space: nowrap;
 }
 
 .switch::after {
   content: '';
   flex: none;
-  width: 44px;
-  height: 24px;
+  --knob: max(14px, 0.72em);
+  width: calc(3 * var(--knob));
+  height: calc(1.7 * var(--knob));
   border: 2px solid var(--quietInk);
-  background: linear-gradient(var(--quietInk) 0 0) 3px center / 14px 14px no-repeat;
+  background: linear-gradient(var(--quietInk) 0 0) 3px center / var(--knob) var(--knob) no-repeat;
 }
 
 .switch[aria-checked='true']::after {
   border-color: var(--player);
-  background: linear-gradient(var(--background) 0 0) 23px center / 14px 14px no-repeat, var(--player);
+  background: linear-gradient(var(--background) 0 0) calc(100% - 3px) center / var(--knob) var(--knob) no-repeat, var(--player);
+}
+
+.slider input {
+  width: 58%;
+  height: 40px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(90deg, var(--player) var(--fill), #8c9bff40 var(--fill)) center / 100% 6px no-repeat;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.slider input::-webkit-slider-thumb {
+  width: 14px;
+  height: 28px;
+  appearance: none;
+  background: var(--ink);
+}
+
+.slider input::-moz-range-thumb {
+  width: 14px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
 }
 
 #panel-buttons {
@@ -731,11 +912,181 @@ button {
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin-top: clamp(10px, 3vh, 26px);
+  margin-top: clamp(8px, 3vh, 28px);
 }
 
 #panel-buttons button {
   font-size: max(20px, 1.35em);
+}
+
+/* ---- End screen ---- */
+#results {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: calc(56 * var(--unit));
+  padding: 10px max(calc(50% - 570 * var(--unit)), var(--edge-right)) 10px max(calc(50% - 570 * var(--unit)), var(--edge-left));
+  background: linear-gradient(100deg, #05060dd9 0 36%, #05060df2 60%);
+  animation: appear 0.4s;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.outcome h1 {
+  color: var(--enemy);
+  font: 900 max(48px, calc(116 * var(--unit))) / 0.88 var(--display);
+  text-transform: uppercase;
+}
+
+.won .outcome h1 {
+  color: var(--player);
+}
+
+.outcome p {
+  margin-top: 0.5em;
+  color: var(--quietInk);
+  font-size: max(16px, calc(24 * var(--unit)));
+}
+
+#rematch {
+  font-size: max(22px, calc(34 * var(--unit)));
+}
+
+.learned h2 {
+  font: 900 max(22px, calc(40 * var(--unit))) / 1 var(--display);
+  text-transform: uppercase;
+}
+
+#facts {
+  display: grid;
+  gap: max(3px, calc(9 * var(--unit)));
+  margin: max(4px, calc(14 * var(--unit))) 0 max(8px, calc(22 * var(--unit)));
+  padding: 0;
+  list-style: none;
+}
+
+#facts li {
+  display: grid;
+  grid-template-columns: max(104px, calc(170 * var(--unit))) 1fr;
+  align-items: baseline;
+  column-gap: 12px;
+  padding-top: max(3px, calc(9 * var(--unit)));
+  border-top: 1px solid var(--line);
+  font-size: max(14px, calc(21 * var(--unit)));
+}
+
+#facts small {
+  color: var(--quietInk);
+  font-size: 1em;
+}
+
+#facts strong {
+  display: block;
+  font-size: 1.12em;
+  line-height: 1.2;
+}
+
+/* Phones: the numbers follow on the same line */
+@media (max-height: 480px) {
+  #facts strong {
+    display: inline;
+    margin-right: 0.4em;
+    font-size: 1.05em;
+  }
+}
+
+#facts span {
+  color: var(--quietInk);
+  line-height: 1.25;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  margin-bottom: max(4px, calc(8 * var(--unit)));
+  color: var(--quietInk);
+  font-size: max(14px, calc(21 * var(--unit)));
+}
+
+/* The bars grow from the floor line; the height of the box is 100% */
+#accuracy {
+  position: relative;
+  display: flex;
+  gap: max(28px, calc(60 * var(--unit)));
+  height: max(56px, calc(130 * var(--unit)));
+  margin-bottom: 1.6em;
+  padding: 0 max(44px, calc(70 * var(--unit))) 0 calc(20 * var(--unit));
+  border-bottom: 2px solid var(--line);
+  font-size: max(13px, calc(18 * var(--unit)));
+}
+
+#accuracy div {
+  position: relative;
+  flex: 0 1 max(48px, calc(84 * var(--unit)));
+}
+
+#accuracy div::after {
+  content: attr(data-round);
+  position: absolute;
+  top: calc(100% + 0.3em);
+  left: 50%;
+  color: var(--quietInk);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+#accuracy b {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--enemy);
+  transform-origin: bottom;
+  animation: grow 0.7s 0.3s backwards cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+#accuracy span {
+  position: absolute;
+  left: 50%;
+  z-index: 2; /* the luck line passes behind a low score */
+  padding: 0 4px;
+  background: #05060d;
+  margin-bottom: 0.1em;
+  font: 900 1.35em / 1 var(--display);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+#accuracy .few {
+  color: var(--quietInk);
+  font: 500 1em var(--reading);
+}
+
+/* What guessing at random would score. It has no height, so the line is exactly
+   at its value; the word hangs below it. */
+#accuracy i {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 0;
+  border-bottom: 1px dashed var(--ink);
+  font-style: normal;
+  line-height: 1.3;
+  text-align: right;
 }
 
 /* ---- Only phones and tablets are asked to turn; a tall window still plays ---- */

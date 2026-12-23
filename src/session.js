@@ -1,24 +1,27 @@
-// One sitting at the game: runs the match at a fixed speed, feeds it the player's
-// and the enemy's commands, and tells the screen what happened.
+// One sitting at the game: runs the match or the tutorial at a fixed speed, feeds
+// it the player's and the enemy's commands, and tells the screen what happened.
 
 import { NO_COMMAND } from './game/fighter.js';
-import { createMatch, stepMatch } from './game/match.js';
+import { createMatch, createPractice, stepMatch } from './game/match.js';
 import { createStepClock } from './game/stepClock.js';
 import { visibleState } from './game/visible.js';
 import { createEnemy } from './mind/enemy.js';
+import { createLesson } from './tutorial/lesson.js';
 
 export function createSession(readPlayerCommand) {
   const eventListeners = new Set();
   const frameListeners = new Set();
   const stepClock = createStepClock();
-  let match = createMatch();
-  let enemy = startEnemy();
+  let match;
+  let enemy; // in the tutorial, the lesson takes the enemy's place
+  let lesson = null;
   let mode = 'waiting'; // 'waiting', 'running', 'paused' or 'finished'
+  prepare(createMatch(), createEnemy());
 
-  function startEnemy() {
-    const mind = createEnemy();
-    mind.startRound(1);
-    return mind;
+  function prepare(newMatch, newEnemy) {
+    match = newMatch;
+    enemy = newEnemy;
+    enemy.startRound(1);
   }
 
   function announce(event) {
@@ -36,6 +39,7 @@ export function createSession(readPlayerCommand) {
     }
     for (const event of stepMatch(match, [playerCommand, enemyCommand])) {
       if (event.type === 'roundStart') enemy.startRound(event.round);
+      lesson?.react(event);
       announce(event);
     }
   }
@@ -46,6 +50,9 @@ export function createSession(readPlayerCommand) {
     },
     get enemy() {
       return enemy;
+    },
+    get lesson() {
+      return lesson;
     },
     get running() {
       return mode === 'running';
@@ -65,10 +72,17 @@ export function createSession(readPlayerCommand) {
       frameListeners.add(listener);
     },
     startMatch() {
-      match = createMatch();
-      enemy = startEnemy();
+      lesson = null;
+      prepare(createMatch(), createEnemy());
       mode = 'running';
+      announce({ type: 'matchStart' });
       announce({ type: 'roundStart', round: 1 });
+    },
+    startLesson() {
+      lesson = createLesson();
+      prepare(createPractice(), lesson);
+      mode = 'running';
+      announce({ type: 'lessonStart' });
     },
     setRunning(value) {
       mode = value ? 'running' : 'paused';

@@ -6,8 +6,8 @@ const FORGIVENESS = 14; // CSS pixels around a button that still count as the bu
 
 export function listenToTouch(area, buttons, playerInput) {
   function update(event) {
-    // Menu buttons still need normal taps; everything else must not scroll or zoom.
-    if (!event.target.closest?.('button') && event.cancelable) event.preventDefault();
+    // Menus still need normal taps and drags; everything else must not scroll or zoom.
+    if (!event.target.closest?.('button, label') && event.cancelable) event.preventDefault();
 
     const held = new Set();
     for (const touch of event.touches) {

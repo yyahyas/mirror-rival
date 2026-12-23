@@ -7,6 +7,11 @@
     <meta name="theme-color" content="#05060d" />
     <title>Mirror Rival</title>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mirror Rival" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <style>
       /* Shown at once, before any other file has arrived on a slow connection. */
       body { background: #05060d; }
@@ -54,10 +59,25 @@
     <main id="title">
       <h1 aria-label="Mirror Rival"><span data-text="Mirror">Mirror</span><span data-text="Rival">Rival</span></h1>
       <p class="tagline">Your reflection learns how you fight.<br />Stop being predictable.</p>
-      <button id="fight-button" type="button">Fight</button>
+      <div class="title-buttons">
+        <button id="fight-button" type="button">Fight</button>
+        <button id="learn-button" class="quiet" type="button">How to play</button>
+      </div>
       <p class="hint keys-hint"><kbd>A</kbd><kbd>D</kbd> move <kbd>W</kbd> jump <kbd>J</kbd> punch <kbd>K</kbd> block</p>
       <p class="hint touch-hint">Left thumb moves. Right thumb fights.</p>
     </main>
+    <button id="full-button" type="button" hidden>
+      Full screen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+    </button>
+
+    <div id="lesson">
+      <div class="dots" aria-hidden="true"></div>
+      <div role="status">
+        <p class="say"></p>
+        <p class="how"></p>
+      </div>
+    </div>
+    <button id="skip-button" class="quiet" type="button">Skip<span class="for-keys"> (Enter)</span></button>
 
     <div id="touch" aria-hidden="true">
       <div class="thumb left-thumb">
@@ -75,18 +95,43 @@
       <div class="box" role="dialog" aria-labelledby="panel-title">
         <h1 id="panel-title"></h1>
         <p id="panel-text"></p>
-        <dl class="keys">
-          <div><dt>A D or ← →</dt><dd>Move</dd></div>
-          <div><dt>W, ↑ or Space</dt><dd>Jump</dd></div>
-          <div><dt>J</dt><dd>Punch</dd></div>
-          <div><dt>K</dt><dd>Block</dd></div>
-          <div><dt>Esc</dt><dd>Pause</dd></div>
-        </dl>
-        <p class="touch-help">Left thumb moves. Right thumb jumps, punches and blocks.</p>
-        <div id="panel-switches"></div>
+        <div class="menu">
+          <dl class="keys for-keys">
+            <div><dt>Move</dt><dd><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd></dd></div>
+            <div><dt>Jump</dt><dd><kbd>W</kbd> <kbd>↑</kbd> or <kbd>Space</kbd></dd></div>
+            <div><dt>Punch</dt><dd><kbd>J</kbd></dd></div>
+            <div><dt>Block</dt><dd><kbd>K</kbd></dd></div>
+            <div><dt>Pause</dt><dd><kbd>Esc</kbd></dd></div>
+          </dl>
+          <dl class="keys for-touch">
+            <div><dt>Move</dt><dd>Left thumb, slide between arrows</dd></div>
+            <div><dt>Jump, punch, block</dt><dd>Right thumb</dd></div>
+            <div><dt>Air punch</dt><dd>Punch while jumping</dd></div>
+          </dl>
+          <div id="panel-options"></div>
+        </div>
         <div id="panel-buttons"></div>
       </div>
     </div>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="outcome">
+        <h1 id="results-title"></h1>
+        <p id="results-rounds"></p>
+        <div class="title-buttons">
+          <button id="rematch" type="button">Rematch</button>
+          <button id="results-quit" class="quiet" type="button">Title</button>
+        </div>
+      </div>
+      <div class="learned">
+        <h2>What your shadow learned</h2>
+        <ul id="facts"></ul>
+        <figure>
+          <figcaption>How often it guessed right</figcaption>
+          <div id="accuracy" role="img"></div>
+        </figure>
+      </div>
+    </section>
 
     <div id="rotate">
       <svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="44" rx="4" /><path d="M8 40a26 26 0 0 0 18 18M8 40l-3 8M8 40l8 3" /></svg>

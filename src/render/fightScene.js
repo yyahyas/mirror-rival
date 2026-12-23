@@ -59,9 +59,9 @@ export class FightScene extends Phaser.Scene {
       if (event.actedOn) this.cues.show(event.correct);
       return;
     }
-    if (event.type === 'roundStart') {
+    if (event.type === 'roundStart' || event.type === 'lessonStart') {
       this.views.forEach((view) => view.snap());
-      this.world.showCracks(event.round);
+      this.world.showCracks(event.round ?? 1);
       this.rig.release();
       this.koLeft = 0;
       return;

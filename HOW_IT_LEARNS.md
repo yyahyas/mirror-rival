@@ -85,7 +85,21 @@ When it is not confident, it uses simple, varied fighting with no prediction.
 
 The tally is kept between rounds and wiped when a new match starts.
 
-## 6. Is this really AI?
+## 6. What the end screen tells you
+
+"What your shadow learned" is plain counting of what you did in that match, such as
+*"After a blocked punch you jumped, 7 of 9 times."* The code is in
+`src/mind/matchLog.js` (writes down what happened) and `src/mind/matchReport.js`
+(picks the facts).
+
+A fact with too little behind it is left out. A habit needs at least 5 chances, and
+must be clearly stronger than how you usually move. Even so, luck can look like a
+habit: about 1 in 20 players who move completely at random would be told they have one.
+
+The chart shows how often it guessed right in each round. The dashed line at 20% is
+what pure luck would score with five moves to choose from.
+
+## 7. Is this really AI?
 
 It is a simple kind of machine learning: it improves from data instead of following
 fixed rules about you. But it is a **pattern-counting model, not a neural network**.
@@ -99,7 +113,7 @@ decision can be shown on screen with X-Ray.
 It has limits. It only knows five moves, it cannot understand *why* you do
 something, and it knows nothing about you when a match begins.
 
-## 7. Does it work?
+## 8. Does it work?
 
 Accuracy of the predictor alone, with 28 moves a round (`npm test` checks these targets):
 
@@ -122,7 +136,7 @@ Full matches won by the player, 600 each (`npm run simulate 600`):
 Turning learning on hurts predictable players far more than varied ones. That is the
 whole idea of the game.
 
-## 8. Questions you may be asked
+## 9. Questions you may be asked
 
 **1. How do I know it isn't just reading my key presses?**
 The mind has no connection to the controls. It gets only what is drawn on screen,

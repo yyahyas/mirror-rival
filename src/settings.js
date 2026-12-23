@@ -2,7 +2,13 @@
 
 const KEY = 'mirror-rival-settings';
 const prefersLessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const defaults = () => ({ xray: false, reducedEffects: prefersLessMotion() });
+const defaults = () => ({
+  xray: false,
+  reducedEffects: prefersLessMotion(),
+  musicVolume: 0.7,
+  soundVolume: 0.9,
+  skipTutorial: false, // set once it has been finished or skipped
+});
 
 export function loadSettings() {
   try {

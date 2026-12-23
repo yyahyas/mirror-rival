@@ -25,8 +25,8 @@ export function listenToKeyboard(playerInput, { onPause }) {
       onPause();
       return;
     }
-    // Leave browser shortcuts alone, and let Space or Enter work on a focused button.
-    if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('button')) return;
+    // Leave browser shortcuts alone, and let keys work on a focused button or slider.
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('button, input')) return;
     if (!(event.code in CONTROLS)) return;
     event.preventDefault(); // stops arrows and Space from scrolling
     if (event.repeat) return;

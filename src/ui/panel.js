@@ -1,4 +1,4 @@
-// The start, pause and result window.
+// The window used for the pause menu and for short messages.
 
 export function createPanel() {
   const panel = document.querySelector('#panel');
@@ -6,13 +6,14 @@ export function createPanel() {
   const title = document.querySelector('#panel-title');
   const text = document.querySelector('#panel-text');
   const buttons = document.querySelector('#panel-buttons');
-  const switches = document.querySelector('#panel-switches');
+  const options = document.querySelector('#panel-options');
 
   return {
     // actions: [[label, whatToDo], ...]; the first is the main button.
-    // settings: optional on/off switches, [{ label, value, onChange }, ...].
-    show(heading, message, actions, { withControls = true, settings = [] } = {}) {
-      box.classList.toggle('no-controls', !withControls);
+    // settings: switches (value is true or false) and sliders (value is 0 to 1),
+    // [{ label, value, onChange }, ...]. With settings, the controls are shown too.
+    show(heading, message, actions, settings = []) {
+      box.classList.toggle('with-options', settings.length > 0);
       title.textContent = heading;
       text.textContent = message;
       buttons.replaceChildren(
@@ -24,7 +25,7 @@ export function createPanel() {
           return button;
         }),
       );
-      switches.replaceChildren(...settings.map(createSwitch));
+      options.replaceChildren(...settings.map((setting) => (typeof setting.value === 'boolean' ? createSwitch(setting) : createSlider(setting))));
       panel.hidden = false;
       buttons.firstChild.focus({ preventScroll: true });
     },
@@ -48,4 +49,25 @@ function createSwitch({ label, value, onChange }) {
     onChange(isOn);
   });
   return button;
+}
+
+// onRelease is called when the slider is let go, for example to play a sample.
+function createSlider({ label, value, onChange, onRelease }) {
+  const row = document.createElement('label');
+  row.className = 'slider';
+  const slider = document.createElement('input');
+  slider.type = 'range';
+  slider.min = 0;
+  slider.max = 100;
+  slider.step = 5;
+  slider.value = Math.round(value * 100);
+  const showFill = () => slider.style.setProperty('--fill', `${slider.value}%`);
+  showFill();
+  slider.addEventListener('input', () => {
+    showFill();
+    onChange(slider.value / 100);
+  });
+  if (onRelease) slider.addEventListener('change', onRelease);
+  row.append(label, slider);
+  return row;
 }

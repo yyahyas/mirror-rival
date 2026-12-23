@@ -227,6 +227,11 @@ export function standing(time, base = FIGHTING_STANCE) {
   });
 }
 
+// How many times a foot has landed since a walk began. The sounds use this.
+export function footfallsBy(steps) {
+  return Math.floor(steps / (STRIDE_STEPS / 2));
+}
+
 function walking(steps, direction) {
   const cycle = (steps / STRIDE_STEPS) % 1;
   const near = stepping(cycle, direction);

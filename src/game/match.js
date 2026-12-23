@@ -5,11 +5,17 @@ import { stepCombat } from './combat.js';
 import { createFighter, NO_COMMAND, setState } from './fighter.js';
 
 const IDLE_COMMANDS = [NO_COMMAND, NO_COMMAND];
+const PRACTICE_HEALING = 0.5; // health per step, far more than punches can take
 
 export function createMatch() {
   const match = { round: 1, wins: [0, 0], results: [] };
   startRound(match);
   return match;
+}
+
+// A fight with no clock and no end, for the tutorial.
+export function createPractice() {
+  return { ...createMatch(), phase: 'fight', isPractice: true };
 }
 
 // phase: 'intro' -> 'fight' -> 'roundEnd' -> 'intro' again, or 'over'
@@ -43,6 +49,10 @@ export function stepMatch(match, commands) {
 
   const frozen = match.freeze > 0;
   const events = stepCombat(match, commands);
+  if (match.isPractice) {
+    for (const fighter of match.fighters) fighter.health = Math.min(MATCH.health, fighter.health + PRACTICE_HEALING);
+    return events;
+  }
   if (!frozen) match.clock -= 1; // hit freeze does not use up time
 
   const [left, right] = match.fighters;
